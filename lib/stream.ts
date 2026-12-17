@@ -1,4 +1,4 @@
-import { TOOL_NAMES } from "./tools.ts";
+import { TOOL_NAMES } from "./tools";
 
 // Turns NVIDIA's OpenAI-style SSE stream into a tiny NDJSON protocol for the app:
 //   {"c":"..."}                                   answer text
