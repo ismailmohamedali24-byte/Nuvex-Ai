@@ -2,7 +2,7 @@
 
 export const config = { runtime: "edge" };
 
-const DEFAULT_URL = "https://nvidia.com";
+const DEFAULT_URL = "https://877104f7-e885-42b9-8de8-f6e4c6303969.invocation.api.nvcf.nvidia.com/v1/audio/synthesize";
 const MAX_CHARS = 700;
 
 type VoiceMap = Record<string, { language: string; voice: string }>;
@@ -38,6 +38,7 @@ export default async function handler(req: Request): Promise<Response> {
   const lang = typeof body.lang === "string" ? body.lang.slice(0, 5).toLowerCase() : "en";
   if (!text || text.length > MAX_CHARS) return fail("bad_request", 400);
 
+  // Languages without a configured NVIDIA voice answer 501 so the app speaks with the phone's own voice instead.
   const voice = voices()[lang];
   if (!voice) return fail("tts_language_unsupported", 501);
 
