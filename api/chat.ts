@@ -1,4 +1,4 @@
- import { fail, gate } from "../lib/http";
+import { fail, gate } from "../lib/http";
 import { parseBody } from "../lib/parse";
 import { pumpNvidia } from "../lib/stream";
 import { SYSTEM_PROMPT, TOOLS } from "../lib/tools";
