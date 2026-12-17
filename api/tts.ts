@@ -1,4 +1,4 @@
-import { fail, gate } from "../lib/http.ts";
+ import { fail, gate } from "../lib/http";
 
 export const config = { runtime: "edge" };
 
