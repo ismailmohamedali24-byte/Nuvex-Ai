@@ -1,5 +1,6 @@
-import { verifyFirebaseToken } from "./auth.ts";
-import { intEnv, rateLimit } from "./ratelimit.ts";
+ 
+import { verifyFirebaseToken } from "./auth";
+import { intEnv, rateLimit } from "./ratelimit";
 
 export function fail(code: string, status: number, headers?: Record<string, string>): Response {
   return new Response(JSON.stringify({ error: code }), {
