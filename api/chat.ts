@@ -1,7 +1,7 @@
-import { fail, gate } from "../lib/http.ts";
-import { parseBody } from "../lib/parse.ts";
-import { pumpNvidia } from "../lib/stream.ts";
-import { SYSTEM_PROMPT, TOOLS } from "../lib/tools.ts";
+ import { fail, gate } from "../lib/http";
+import { parseBody } from "../lib/parse";
+import { pumpNvidia } from "../lib/stream";
+import { SYSTEM_PROMPT, TOOLS } from "../lib/tools";
 
 export const config = { runtime: "edge" };
 
@@ -26,12 +26,11 @@ export default async function handler(req: Request): Promise<Response> {
   const parsed = parseBody(json);
   if ("error" in parsed) return fail(parsed.error, 400);
 
-  // Smart routing: a photo in the latest message goes to the vision model, everything else to the text model.
   const hasImage = Boolean(parsed.messages[parsed.messages.length - 1].image);
   const model = hasImage
     ? process.env.NVIDIA_VISION_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b"
     : process.env.NVIDIA_TEXT_MODEL || "nvidia/nemotron-3-ultra-550b-a55b";
-  const baseUrl = (process.env.NVIDIA_BASE_URL || "https://integrate.api.nvidia.com/v1").replace(/\/$/, "");
+  const baseUrl = (process.env.NVIDIA_BASE_URL || "https://nvidia.com").replace(/\/$/, "");
 
   const messages = [
     { role: "system", content: SYSTEM_PROMPT(parsed.now, parsed.lang) },
@@ -41,7 +40,6 @@ export default async function handler(req: Request): Promise<Response> {
             role: m.role,
             content: [
               { type: "text", text: m.content },
-              // Forwarded straight from memory to NVIDIA. Never stored.
               { type: "image_url", image_url: { url: m.image } },
             ],
           }
@@ -58,7 +56,6 @@ export default async function handler(req: Request): Promise<Response> {
     top_p: 0.95,
   };
 
-  // Most capable request first, then progressively simpler ones if NVIDIA rejects a parameter (HTTP 400).
   const attempts: object[] = hasImage
     ? [base]
     : [
@@ -98,7 +95,7 @@ export default async function handler(req: Request): Promise<Response> {
               Accept: "text/event-stream",
             },
             body: JSON.stringify(body),
-            signal: req.signal, // app pressed Stop / left -> cancel upstream too
+            signal: req.signal,
           });
           if (upstream.status !== 400) break;
           await upstream.body?.cancel().catch(() => undefined);
