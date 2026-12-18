@@ -1,4 +1,3 @@
- 
 import { verifyFirebaseToken } from "./auth";
 import { intEnv, rateLimit } from "./ratelimit";
 
